@@ -1,3 +1,6 @@
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -9,10 +12,19 @@ repos:
       - id: check-yaml
       - id: check-json
       - id: detect-private-key
+      - id: fix-byte-order-marker
+      - id: check-case-conflict
+      - id: mixed-line-ending
+      - id: forbid-submodules
+      - id: debug-statements
+      - id: check-ast
+      - id: check-shebang-scripts-are-executable
+      - id: check-executables-have-shebangs
+      - id: check-symlinks
       - id: check-added-large-files
         exclude: ^(data/all_storms\.parquet|uv\.lock)$
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.3
+    rev: v0.17.5
     hooks:
       - id: ruff
         args: [--fix]
@@ -27,6 +39,30 @@ repos:
       - id: blacken-docs
         additional_dependencies: [black]
         files: \.(md|rst)$
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        exclude: >
+          (?x)^(
+            tests/.*|
+            uv.lock|
+            # Fixed hash constants for storm names and identities, not secrets.
+            src/reuters_temperature_storms/(naming|identity|footprint_order)\.py|
+            \.github/workflows/.*\.yaml
+          )$
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args: [--ignore-words=.codespell-ignore-words.txt]
+        exclude: >
+          (?x)^(
+            uv.lock|
+            notebooks/.*|
+            data/.*|
+            src/reuters_temperature_storms/data/.*
+          )$
   - repo: local
     hooks:
       - id: ty
@@ -35,6 +71,9 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+        require_serial: true
+        stages: [pre-push]
+        always_run: true
       - id: zizmor
         name: zizmor
         entry: uv run zizmor .github/workflows

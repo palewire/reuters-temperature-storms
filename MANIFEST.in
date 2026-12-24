@@ -5,3 +5,7 @@ recursive-include tests *.py
 recursive-include tests/data *.json
 include scripts/check_release_artifacts.py
 exclude data/*.parquet
+include *.md *.yml *.example .codespell-ignore-words.txt .editorconfig
+recursive-include .devcontainer *
+recursive-include notebooks *.ipynb
+recursive-include scripts *.py *.json

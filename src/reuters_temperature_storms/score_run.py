@@ -312,7 +312,7 @@ class ScoreRun:
         Args:
             None.
 
-        Returns:
+        Yields:
             Date-ordered block requests holding only small settings.
 
         Examples:

@@ -48,12 +48,16 @@ aws = ["s3fs>=2026.7.0"]
 
 [dependency-groups]
 dev = [
+    "check-manifest",
+    "check-wheel-contents",
+    "click",
     "deptry",
     "pre-commit",
     "ruff",
     "setuptools-scm",
     "twine",
     "ty",
+    "vulture",
     "zizmor",
 ]
 test = [
@@ -76,8 +80,11 @@ reuters_temperature_storms = ["data/*.csv", "py.typed"]
 
 [tool.ruff]
 target-version = "py311"
+# pydoclint (DOC) rules are still in preview, so opt in to them by name only.
+preview = true
 
 [tool.ruff.lint]
+explicit-preview-rules = true
 select = [
     "D",    # Google-style docstrings
     "E",    # pycodestyle
@@ -110,6 +117,11 @@ select = [
     "FLY",  # flynt - f-string conversion
     "PERF", # perflint - performance improvements
     "RUF",  # ruff-specific rules
+    "DOC201", # pydoclint - document return values
+    "DOC402", # pydoclint - document yielded values
+    "DOC403", # pydoclint - no Yields section without yield
+    # DOC501/DOC502 are left off: this project documents exceptions that
+    # propagate from helper calls, which those rules would flag in about 85 places.
 ]
 ignore = [
     "E501",    # Line length
@@ -125,15 +137,23 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
+    "D",       # Docstrings
+    "DOC",     # Docstring sections
     "ANN",     # Annotations
     "S105",    # Possible hardcoded password
     "S108",    # Temp directory
 ]
 
+# Ruff preview bans the conventional geopandas alias "gpd" while also requiring it.
+[tool.ruff.lint.flake8-import-conventions]
+banned-aliases = {}
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.format]
+# Keep the stable style; preview formatting would rewrite 18 files.
+preview = false
 docstring-code-format = true
 
 [tool.pytest.ini_options]
@@ -143,7 +163,7 @@ addopts = [
     "--durations=10",
     "--durations-min=1.0",
 ]
-testpaths = ["tests"]
+testpaths = ["tests", "scripts"]
 python_files = "test_*.py"
 timeout = 60
 xfail_strict = true
@@ -175,15 +195,15 @@ exclude = [
 
 [tool.ty.rules]
 invalid-argument-type = "error"
-invalid-return-type = "error"
-invalid-key = "error"
+invalid-explicit-return = "error"
+invalid-typed-dict-key = "error"
 invalid-assignment = "error"
-invalid-method-override = "error"
-unresolved-attribute = "error"
+incompatible-method-override = "error"
+missing-attribute = "error"
 possibly-missing-attribute = "error"
 missing-type-argument = "error"
 no-matching-overload = "error"
-unsound-return-statement = "error"
+unsound-return = "error"
 possibly-unresolved-reference = "warn"
 unused-ignore-comment = "error"
 
@@ -193,3 +213,5 @@ known_first_party = ["reuters_temperature_storms"]
 [tool.deptry.per_rule_ignores]
 # pandas and GeoPandas use pyarrow for Parquet; fsspec loads optional s3fs.
 DEP002 = ["pyarrow", "s3fs"]
+# The scripts/ helpers run only in development, so a dev dependency is enough.
+DEP004 = ["click"]

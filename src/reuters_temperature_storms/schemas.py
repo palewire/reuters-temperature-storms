@@ -38,7 +38,7 @@ class FileSchema(pa.DataFrameModel):
         FileSchema.to_schema()
     """
 
-    class Config:
+    class Config:  # ty: ignore[incompatible-attribute-override] - Pandera's documented Config pattern
         """Shared file validation settings.
 
         Steps:
