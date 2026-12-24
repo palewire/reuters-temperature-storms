@@ -1,6 +1,9 @@
 .venv/
 .env
 .env.*
+!.env.example
+.claude
+.goals
 __pycache__/
 *.py[cod]
 *.egg-info/

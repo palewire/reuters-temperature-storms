@@ -290,7 +290,7 @@ class FootprintRun:
         Args:
             None.
 
-        Returns:
+        Yields:
             Date-ordered tasks containing only file settings and the request.
 
         Examples:

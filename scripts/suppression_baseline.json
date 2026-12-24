@@ -1,0 +1,95 @@
+{
+  "entries": [
+    {
+      "path": "scripts/worktree_bootstrap.py",
+      "tool": "ruff",
+      "rule": "S603",
+      "reason": "Commands are never shell strings.",
+      "count": 2
+    },
+    {
+      "path": "scripts/worktree_prune.py",
+      "tool": "ruff",
+      "rule": "S603",
+      "reason": "fixed git and gh argument lists, no shell",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/anomalies.py",
+      "tool": "ruff",
+      "rule": "TC002",
+      "reason": "Pandera resolves schema annotations.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/daily_run.py",
+      "tool": "ruff",
+      "rule": "BLE001",
+      "reason": "collect dated failures and continue independent dates.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/daily_run.py",
+      "tool": "ruff",
+      "rule": "BLE001",
+      "reason": "collect dated failures while remaining tasks finish.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/schemas.py",
+      "tool": "ruff",
+      "rule": "TC002",
+      "reason": "Pandera resolves runtime annotations.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/schemas.py",
+      "tool": "ruff",
+      "rule": "TC002",
+      "reason": "schema annotations.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/schemas.py",
+      "tool": "ruff",
+      "rule": "TC002",
+      "reason": "schema dtype.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/schemas.py",
+      "tool": "ruff",
+      "rule": "TC003",
+      "reason": "Pandera resolves schema annotations.",
+      "count": 1
+    },
+    {
+      "path": "src/reuters_temperature_storms/schemas.py",
+      "tool": "ty",
+      "rule": "incompatible-attribute-override",
+      "reason": "Pandera's documented Config pattern",
+      "count": 1
+    },
+    {
+      "path": "tests/test_footprint_order.py",
+      "tool": "ty",
+      "rule": "arg-type",
+      "reason": "",
+      "count": 1
+    },
+    {
+      "path": "tests/test_footprint_order.py",
+      "tool": "ty",
+      "rule": "call-overload",
+      "reason": "",
+      "count": 1
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "tool": "ruff",
+      "rule": "DTZ001",
+      "reason": "timezone-free file date.",
+      "count": 1
+    }
+  ]
+}

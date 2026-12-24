@@ -287,7 +287,7 @@ class CellRun:
         Args:
             None.
 
-        Returns:
+        Yields:
             Date-ordered requests holding only small file-access settings.
 
         Examples:
