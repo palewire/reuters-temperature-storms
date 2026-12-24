@@ -47,6 +47,8 @@ repos:
           (?x)^(
             tests/.*|
             uv.lock|
+            # Fixed hash constants for storm names and identities, not secrets.
+            src/reuters_temperature_storms/(naming|identity|footprint_order)\.py|
             \.github/workflows/.*\.yaml
           )$
   - repo: https://github.com/codespell-project/codespell
