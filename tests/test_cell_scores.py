@@ -1,6 +1,7 @@
 """Check complete daily score inputs without changing score precision."""
 
 from datetime import date
+from pathlib import Path
 
 import fsspec
 import numpy as np
@@ -244,7 +245,7 @@ def test_score_source_uses_flat_dated_files_and_missing_input_stays_an_error(tmp
     """
     source = WaveCellScoreSource(str(tmp_path))
     series = WaveSeries("tasmax", "warm")
-    assert source.path_for(DAY, series) == str(tmp_path / f"{DAY}.parquet")
+    assert Path(source.path_for(DAY, series)) == tmp_path / f"{DAY}.parquet"
     with pytest.raises(FileNotFoundError):
         source.read_scores(DAY, series)
 
