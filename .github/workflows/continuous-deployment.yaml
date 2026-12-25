@@ -63,7 +63,7 @@ jobs:
         with:
           version: "0.10.7"
           enable-cache: false
-      - run: uv sync --locked --no-env-file --group test --extra aws --python "$PYTHON_VERSION"
+      - run: uv sync --locked --group test --extra aws --python "$PYTHON_VERSION"
         env:
           PYTHON_VERSION: ${{ matrix.python }}
       - run: uv run --no-sync --no-env-file pytest
