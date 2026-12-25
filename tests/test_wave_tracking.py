@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, replace
 from unittest.mock import patch
 
 import geopandas as gpd
 import numpy as np
 import pytest
-import shapely
 from pyproj import Transformer
 from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, box
 from shapely.ops import transform
@@ -1041,6 +1041,49 @@ def test_same_day_spatial_index_rejects_positive_area_overlap() -> None:
         )
 
 
+@dataclass
+class _IntersectionCount:
+    """Number of exact intersection calls seen so far.
+
+    Attributes:
+        count: Calls through either Shapely entry point.
+    """
+
+    count: int = 0
+
+
+@contextmanager
+def _count_intersections():
+    """Count exact intersection calls while letting them run normally.
+
+    Shapely 2.2 sends a single geometry-to-geometry ``intersection`` call straight
+    to ``shapely.lib.intersection_scalar``, skipping ``shapely.intersection``.
+    Watching both entry points counts every call on either path.
+
+    Yields:
+        An ``_IntersectionCount`` whose ``count`` grows with each call.
+
+    Examples:
+        with _count_intersections() as seen:
+            box(0, 0, 1, 1).intersection(box(0, 0, 2, 2))
+        assert seen.count == 1
+    """
+    seen = _IntersectionCount()
+    names = ("shapely.intersection", "shapely.lib.intersection_scalar")
+    with ExitStack() as stack:
+        for name in names:
+            module_name, attribute = name.rsplit(".", 1)
+            module = __import__(module_name, fromlist=[attribute])
+            original = getattr(module, attribute)
+
+            def counted(*args, _original=original, **kwargs):
+                seen.count += 1
+                return _original(*args, **kwargs)
+
+            stack.enter_context(patch(name, side_effect=counted))
+        yield seen
+
+
 @pytest.mark.unit
 def test_spatial_overlap_index_reduces_intersection_calls_for_separated_components() -> (
     None
@@ -1063,16 +1106,15 @@ def test_spatial_overlap_index_reduces_intersection_calls_for_separated_componen
     """
     previous = _seed(_DAY_1, *_generated_scene_components(_DAY_1)).current
     components = _generated_scene_components(_DAY_2, x_offset=0.5)
-    original_intersection = shapely.intersection
 
-    with patch("shapely.intersection", wraps=original_intersection) as indexed:
+    with _count_intersections() as indexed:
         indexed_overlaps = _overlaps(components, previous)
-    with patch("shapely.intersection", wraps=original_intersection) as exhaustive:
+    with _count_intersections() as exhaustive:
         exhaustive_overlaps = _exhaustive_overlaps(components, previous)
 
     assert indexed_overlaps == exhaustive_overlaps
-    assert indexed.call_count == len(components)
-    assert exhaustive.call_count == len(components) * len(previous)
+    assert indexed.count == len(components)
+    assert exhaustive.count == len(components) * len(previous)
 
 
 @pytest.mark.unit
@@ -1097,9 +1139,8 @@ def test_same_day_spatial_index_reduces_intersection_calls_for_separated_compone
         2. Check that the indexed same-day validation avoids exact intersections while the forced exhaustive path evaluates every unique pair.
     """
     components = _generated_scene_components(_DAY_1)
-    original_intersection = shapely.intersection
 
-    with patch("shapely.intersection", wraps=original_intersection) as indexed:
+    with _count_intersections() as indexed:
         _seed(_DAY_1, *components)
     with (
         patch.object(
@@ -1107,12 +1148,12 @@ def test_same_day_spatial_index_reduces_intersection_calls_for_separated_compone
             "_candidate_geometry_indices",
             return_value=tuple(range(len(components))),
         ),
-        patch("shapely.intersection", wraps=original_intersection) as exhaustive,
+        _count_intersections() as exhaustive,
     ):
         _seed(_DAY_1, *components)
 
-    assert indexed.call_count == 0
-    assert exhaustive.call_count == len(components) * (len(components) - 1) // 2
+    assert indexed.count == 0
+    assert exhaustive.count == len(components) * (len(components) - 1) // 2
 
 
 @pytest.mark.unit

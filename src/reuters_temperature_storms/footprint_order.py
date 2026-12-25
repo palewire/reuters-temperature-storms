@@ -27,6 +27,10 @@ if TYPE_CHECKING:
     from .components import DailyWaveComponentGeometry
 
 
+#: GEOS releases verified to produce byte-identical footprint shapes.
+_VERIFIED_GEOS_VERSIONS = frozenset({(3, 13, 1), (3, 14, 1)})
+
+
 class FootprintOrderError(ValueError):
     """Raised when coverage or runtime settings cannot produce footprint ordering codes."""
 
@@ -100,8 +104,11 @@ class FootprintOrder:
         # Joining shapes can list their corners differently across software
         # releases. Require the supported version because that written order
         # affects the code we calculate below, even for equal covered ground.
-        if shapely.geos_version != (3, 13, 1):
-            raise FootprintOrderError("footprint ordering requires GEOS 3.13.1")
+        # Only releases shown to write identical corner lists are accepted.
+        if shapely.geos_version not in _VERIFIED_GEOS_VERSIONS:
+            raise FootprintOrderError(
+                "footprint ordering requires GEOS 3.13.1 or 3.14.1"
+            )
 
         # One calculation represents one whole calendar day. Reject missing
         # dates and times within a day so the date text has only one meaning.
