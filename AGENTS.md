@@ -101,8 +101,9 @@ make bootstrap
 - Storm identity and naming are fixed by design (see `CHANGELOG.md`). Do not
   change how IDs, names, ordering or cell digests are produced without an explicit
   request, and update the tests that pin them.
-- Shapely is pinned to an exact version and GEOS 3.13.1 is required for footprint
-  ordering. Do not loosen either casually.
+- Shapely is pinned to an exact version and footprint ordering accepts only GEOS
+  releases verified to give byte-identical shapes (3.13.1 and 3.14.1). Do not
+  loosen either casually; check any new release with real outputs first.
 - Use the configured Ruff and ty checks; do not add duplicate tooling.
 - Do not commit generated build output, virtual environments, `.env` files,
   `.env.worktree`, or credentials.

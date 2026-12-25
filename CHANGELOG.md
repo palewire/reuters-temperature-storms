@@ -9,7 +9,7 @@
   the fixed 0.25° grid, independent of polygon text and ring order.
 - Resolve equal overlaps by birth date and daily footprint ordering.
 - Require complete daily native-cell coverage when preparing footprint ordering.
-- Pin Shapely to 2.1.2 and require GEOS 3.13.1 for footprint ordering.
+- Pin Shapely to 2.2.0 and accept GEOS 3.13.1 or 3.14.1 for footprint ordering. Outputs were compared against Shapely 2.1.2 and are byte-identical.
 - Store `birth_cell_id`, `order_digest`, `birth_order_digest` and the next unused
   name position in checkpoints.
 - Generate names from the packaged library and seed, independently of the bundled
